@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python quiz quest</title>
+<meta name="claude:search" content="A browser game for learning Python basics: strings, numbers, lists and dicts, then loops, functions and user input. Players predict the output of code snippets with lives, combos, speed bonuses, power-ups, star ratings, XP ranks and badges, then solve coding challenges that are checked by real Python running in the page. Includes a Python playground with an input box, like an online compiler or code runner. Looks like a blue and yellow arcade console with a friendly snake mascot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#3776ab,#0c1d2f);--bg2:light-dark(#2d6393,#0a1726);
+--card:light-dark(#ffffff,#14304b);--ink:light-dark(#10223a,#eaf2fb);--mute:light-dark(#4d6178,#a9bdd2);
+--line:light-dark(#d9e3ee,#25476a);--y:#ffd43b;--yd:#e8b900;--term:#0d1b2a;
+--ok:#1fa463;--okbg:light-dark(#e3f7ec,#123a2a);--bad:#e5484d;--badbg:light-dark(#fde8e8,#41191d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(circle at 85% -10%,rgba(255,212,59,.28),transparent 45%),radial-gradient(circle at 0% 110%,rgba(0,0,0,.25),transparent 50%)}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button,select{font:inherit;cursor:pointer}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.92em;background:rgba(127,160,200,.18);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;
+padding:12px max(4vw,16px);background:var(--bg2);border-bottom:4px solid var(--y)}
+header h1{font-size:clamp(22px,3.4vw,30px);display:flex;align-items:center;gap:10px;cursor:pointer}
+header h1 svg{width:36px;height:36px;flex:none}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:transparent;color:#fff;border:0;border-radius:12px;padding:8px 14px;min-height:44px;font-weight:800}
+nav button.on{background:var(--y);color:#10223a}
+.stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stat{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.stat b{color:var(--y)}
+.stat.combo{background:var(--y);color:#10223a;display:none}.stat.combo.on{display:inline-block}
+#snd{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;min-height:36px;padding:6px 14px;font-weight:800}
+main{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px) 48px}
+.view{display:none}.view.on{display:block}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,48px);align-items:center}
+.poster{background:var(--bg2);border-radius:28px;padding:24px;aspect-ratio:1/.9;overflow:hidden;box-shadow:inset 0 -12px 0 rgba(0,0,0,.18)}
+.poster svg{width:100%;height:100%}
+.intro h2{font-size:clamp(32px,5vw,50px);margin-bottom:12px}
+.intro p{max-width:60ch;margin:0 0 14px;font-size:17px;color:rgba(255,255,255,.9)}
+.rank{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:rgba(0,0,0,.18);border-radius:16px;padding:10px 14px;margin-bottom:14px}
+.rank strong{font-family:Fredoka,sans-serif;font-size:20px;color:var(--y)}
+.rank .bar{flex:1 1 160px;margin:0;background:rgba(255,255,255,.18)}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.lvl{text-align:left;background:var(--card);color:var(--ink);border:0;border-radius:18px;padding:16px 18px;min-height:44px;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .12s}
+.lvl:hover{transform:translateY(-3px)}
+.lvl h3{font-size:21px;margin-bottom:4px;display:flex;justify-content:space-between;gap:8px}
+.lvl p{margin:0;color:var(--mute);font-size:14px}
+.lvl.boss{background:var(--y);color:#10223a}.lvl.boss p{color:#3d3a1f}
+.stars{color:var(--yd);letter-spacing:2px;font-size:18px;white-space:nowrap}
+.lvl.boss .stars{color:#10223a}
+.band2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:clamp(28px,4vw,48px)}
+.panel{background:rgba(0,0,0,.18);border-radius:24px;padding:clamp(18px,3vw,28px)}
+.panel h2{font-size:clamp(26px,3vw,34px);margin-bottom:8px}
+.panel p{margin:0 0 14px;color:rgba(255,255,255,.88)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;opacity:.5}
+.badge.got{background:var(--y);color:#10223a;opacity:1}
+.badge b{display:block;font-family:Fredoka,sans-serif;font-size:16px}
+.badge span{font-size:13px}
+.tip{margin-top:14px;font-size:14px;color:rgba(255,255,255,.75)}
+/* cards */
+.card{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(18px,3vw,32px);box-shadow:0 8px 0 rgba(0,0,0,.2)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:start}
+.side{position:sticky;top:16px;text-align:center}
+.side svg{width:180px;height:180px}
+.bubble{background:#fff;color:#10223a;border-radius:18px;padding:12px 14px;font-weight:700;position:relative;margin-bottom:10px;font-size:15px}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-10px;border:10px solid transparent;border-bottom:0;border-top-color:#fff}
+.card h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 18px}
+.lesson{display:grid;gap:14px;margin-bottom:22px}
+.lesson div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:center;border-top:2px solid var(--line);padding-top:14px}
+.lesson p{margin:0}
+pre{margin:0;background:var(--term);color:#e8eef6;border-radius:14px;padding:14px 16px;font:14.5px/1.6 "JetBrains Mono",Consolas,monospace;overflow-x:auto}
+.kw{color:#ff9fd4}.bi{color:#7fd6ff}.st{color:#ffd43b}.nu{color:#9ef0a6}.cm{color:#7a8ea6;font-style:italic}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 0 18px}
+.bar i{display:block;height:100%;background:var(--y);border-radius:99px;transition:width .3s}
+.qtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;color:var(--mute)}
+#q-speed{color:var(--ok)}
+.qtext{font-family:Fredoka,Nunito,sans-serif;font-size:clamp(21px,3vw,27px);font-weight:600;margin:6px 0 14px;line-height:1.2}
+.stdin{display:inline-flex;gap:8px;align-items:center;margin-top:10px;background:#1c3550;color:#fff;border-radius:10px;padding:6px 12px;font:14px "JetBrains Mono",monospace}
+.stdin b{color:var(--y)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:16px;padding:12px 14px;min-height:56px;font:15px/1.45 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap}
+.opt:hover:not(:disabled){border-color:var(--y)}
+.opt kbd{flex:none;background:var(--y);color:#10223a;border-radius:8px;width:26px;height:26px;display:grid;place-items:center;font:700 14px Nunito,sans-serif}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.gone{visibility:hidden}
+.opt:disabled{cursor:default}
+.typed{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+input.txt,textarea.txt,select.txt{font:16px "JetBrains Mono",monospace;padding:12px 14px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink);min-height:48px;width:100%}
+.typed input{flex:1 1 220px;width:auto}
+input.txt:focus,textarea.txt:focus{border-color:var(--y);outline:0}
+.btn{background:var(--y);color:#10223a;border:0;border-radius:14px;padding:12px 20px;min-height:48px;font-weight:800;box-shadow:0 4px 0 var(--yd)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--yd)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 3px var(--line)}
+.btn.run{background:var(--ok);color:#fff;box-shadow:0 4px 0 #157a49}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.fb{margin-top:18px;border-radius:16px;padding:14px 16px;display:none}
+.fb.on{display:block}.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.fb h3{font-size:22px;margin-bottom:6px}.fb.ok h3{color:var(--ok)}.fb.bad h3{color:var(--bad)}
+.fb p{margin:0 0 6px}
+.hint{color:var(--mute);font-style:italic;margin-top:10px;display:none}.hint.on{display:block}
+.big{display:flex;gap:28px;flex-wrap:wrap;margin:18px 0}
+.big div{font-weight:800;color:var(--mute)}.big b{display:block;font:700 44px/1 Fredoka,sans-serif;color:var(--ink)}
+.rstars{font-size:54px;color:var(--yd);letter-spacing:6px}
+.review{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.review li{border-left:6px solid var(--ok);padding:6px 12px;background:var(--okbg);border-radius:8px;font:14px/1.5 "JetBrains Mono",monospace}
+.review li.x{border-color:var(--bad);background:var(--badbg)}
+.review li.s{border-color:var(--line);background:transparent}
+/* code editor + console */
+.ide{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
+.ed{display:grid;grid-template-columns:auto minmax(0,1fr);background:var(--term);border-radius:16px;overflow:hidden;border:3px solid transparent}
+.ed:focus-within{border-color:var(--y)}
+.ed .gut{padding:14px 8px 14px 12px;color:#56708c;text-align:right;user-select:none;font:15px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow:hidden;background:#0a1622}
+.ed textarea{background:transparent;color:#e8eef6;border:0;outline:0;resize:vertical;padding:14px;font:15px/1.6 "JetBrains Mono",Consolas,monospace;min-height:300px;width:100%;white-space:pre;overflow:auto;tab-size:4;caret-color:var(--y)}
+.lab{font-weight:800;color:var(--mute);font-size:14px;margin:0 0 6px;display:block}
+.out{background:var(--term);color:#e8eef6;border-radius:16px;padding:14px;font:14.5px/1.6 "JetBrains Mono",monospace;min-height:160px;max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.out .e{color:#ff8a8f}.out .m{color:#7a8ea6}
+.pystat{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--mute);font-size:14px}
+.pystat i{width:10px;height:10px;border-radius:50%;background:#9aa9b9}
+.pystat.ready i{background:var(--ok)}.pystat.loading i{background:var(--yd);animation:pulse 1s infinite}.pystat.fail i{background:var(--bad)}
+@keyframes pulse{50%{opacity:.3}}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px;margin-top:18px}
+.ch{text-align:left;background:var(--card);color:var(--ink);border:0;border-radius:18px;padding:16px 18px;box-shadow:0 6px 0 rgba(0,0,0,.22)}
+.ch h3{font-size:20px;display:flex;justify-content:space-between;gap:8px}
+.ch p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.ch .done{color:var(--ok);font-family:Nunito,sans-serif;font-size:14px;font-weight:800}
+.ch.solved{box-shadow:0 6px 0 var(--ok)}
+.tests{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.tests li{padding:8px 12px;border-radius:10px;background:var(--okbg);font-size:15px}
+.tests li.x{background:var(--badbg)}
+.tests small{display:block;color:var(--mute);font-family:"JetBrains Mono",monospace;white-space:pre-wrap}
+.task p{margin:0 0 10px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--y);color:#10223a;font-weight:800;padding:12px 20px;border-radius:16px;box-shadow:0 6px 0 var(--yd);transition:transform .3s;z-index:20;max-width:calc(100% - 32px);text-align:center}
+#toast.on{transform:translate(-50%,0)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:15}
+footer{text-align:center;color:rgba(255,255,255,.7);font-size:14px;padding:0 16px 28px}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.mascot{animation:bob 2.4s ease-in-out infinite}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s 2}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:900px){.hero,.stage,.ide,.band2{grid-template-columns:minmax(0,1fr)}.side{position:static;display:flex;align-items:center;gap:12px;text-align:left}.side svg{width:90px;height:90px;flex:none}.bubble::after{display:none}.lesson div{grid-template-columns:minmax(0,1fr)}.poster{aspect-ratio:16/9}}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1 data-nav="home" title="Back to levels"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="22" height="22" rx="7" fill="#ffd43b"/><rect x="16" y="16" width="22" height="22" rx="7" fill="#fff"/><circle cx="9" cy="9" r="2.4" fill="#10223a"/><circle cx="31" cy="31" r="2.4" fill="#3776ab"/></svg>Python quiz quest</h1>
+  <nav>
+    <button data-nav="home" id="n-home">Quiz levels</button>
+    <button data-nav="challenges" id="n-challenges">Code challenges</button>
+    <button data-nav="play" id="n-play">Playground</button>
+  </nav>
+  <div class="stats">
+    <span class="stat">Score <b id="s-score">0</b></span>
+    <span class="stat">Lives <b id="s-lives">♥♥♥</b></span>
+    <span class="stat combo" id="s-combo">Combo ×2</span>
+    <span class="stat">XP <b id="s-xp">0</b></span>
+    <button id="snd" aria-pressed="true">Sound on</button>
+  </div>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section class="view" id="v-home">
+    <div class="hero">
+      <div class="poster" id="poster"></div>
+      <div class="intro">
+        <h2>Read the code, guess the output</h2>
+        <p>Each level has a one-minute lesson and 10 questions. Answer fast for a speed bonus, build combos for double and triple points, and use your 50:50 and Skip power-ups wisely. After any answer, press <strong>Run it</strong> to try the code yourself.</p>
+        <div class="rank"><span>Rank <strong id="rank-name">Egg</strong></span><div class="bar"><i id="rank-bar"></i></div><span id="rank-next"></span></div>
+        <div class="levels" id="levels"></div>
+        <p class="tip">Keys: 1–4 pick an answer, Enter goes on, H shows a hint.</p>
+      </div>
+    </div>
+    <div class="band2">
+      <div class="panel">
+        <h2>Write real code</h2>
+        <p>8 coding challenges checked by real Python running in your browser: loops, functions and input().</p>
+        <div class="row"><button class="btn" data-nav="challenges">Open challenges</button><button class="btn ghost" style="color:#fff" data-nav="play">Open playground</button></div>
+      </div>
+      <div class="panel">
+        <h2>Badges</h2>
+        <div class="badges" id="badges"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON -->
+  <section class="view" id="v-lesson">
+    <div class="stage">
+      <div class="card">
+        <h2 id="l-title"></h2>
+        <p class="sub" id="l-sub"></p>
+        <div class="lesson" id="l-body"></div>
+        <div class="row"><button class="btn" id="l-go">Start the quiz</button><button class="btn ghost" data-nav="home">Back to levels</button></div>
+      </div>
+      <div class="side"><div class="bubble">Read the examples, then I will quiz you!</div><div class="mascot" data-m></div></div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="view" id="v-quiz">
+    <div class="stage">
+      <div class="card" id="q-card">
+        <div class="qtop"><span id="q-lvl"></span><span id="q-speed"></span><span id="q-count"></span></div>
+        <div class="bar"><i id="q-bar"></i></div>
+        <div class="qtext" id="q-text"></div>
+        <pre id="q-code"></pre>
+        <div id="q-stdin"></div>
+        <div id="q-answer"></div>
+        <p class="hint" id="q-hint"></p>
+        <div class="fb" id="q-fb"></div>
+        <div class="row" id="q-tools">
+          <button class="btn ghost" id="q-hintbtn">Hint (−4)</button>
+          <button class="btn ghost" id="q-fifty">50:50</button>
+          <button class="btn ghost" id="q-skip">Skip</button>
+          <button class="btn ghost" data-nav="home">Quit level</button>
+        </div>
+      </div>
+      <div class="side"><div class="bubble" id="q-say">You've got this.</div><div class="mascot" data-m></div></div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="view" id="v-result">
+    <div class="stage">
+      <div class="card">
+        <h2 id="r-title"></h2>
+        <div class="rstars" id="r-stars"></div>
+        <div class="big" id="r-big"></div>
+        <div class="row"><button class="btn" id="r-again">Play again</button><button class="btn ghost" id="r-next">Next level</button><button class="btn ghost" data-nav="home">All levels</button></div>
+        <ul class="review" id="r-review"></ul>
+      </div>
+      <div class="side"><div class="bubble" id="r-say"></div><div class="mascot" data-m></div></div>
+    </div>
+  </section>
+
+  <!-- CHALLENGE LIST -->
+  <section class="view" id="v-challenges">
+    <div class="card">
+      <h2>Code challenges</h2>
+      <p class="sub">Write the code yourself, then press Check. Real Python runs your code and tests it. Each first solve gives 50 XP. <span id="ch-progress"></span></p>
+      <div class="chgrid" id="chlist"></div>
+    </div>
+  </section>
+
+  <!-- ONE CHALLENGE -->
+  <section class="view" id="v-challenge">
+    <div class="card">
+      <div class="qtop"><span id="c-num"></span><span class="pystat" data-py><i></i><span>Python not loaded</span></span></div>
+      <h2 id="c-title"></h2>
+      <div class="task" id="c-task"></div>
+      <div class="ide" style="margin-top:14px">
+        <div>
+          <label class="lab" for="c-code">Your code (Tab indents, Ctrl+Enter runs)</label>
+          <div class="ed"><div class="gut" aria-hidden="true"></div><textarea id="c-code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>
+          <div class="row">
+            <button class="btn" id="c-check">Check my answer</button>
+            <button class="btn run" id="c-run" data-runner>Run</button>
+            <button class="btn ghost" id="c-hint">Hint</button>
+            <button class="btn ghost" id="c-sol">Show solution</button>
+            <button class="btn ghost" id="c-reset">Reset code</button>
+          </div>
+          <p class="hint" id="c-hinttext"></p>
+        </div>
+        <div>
+          <label class="lab" for="c-in">Input lines for Run (one per line)</label>
+          <textarea class="txt" id="c-in" rows="2" spellcheck="false"></textarea>
+          <span class="lab" style="margin-top:12px">Output</span>
+          <pre class="out" id="c-out"><span class="m">Press Run to see what your code prints.</span></pre>
+          <ul class="tests" id="c-tests"></ul>
+          <div class="row"><button class="btn ghost" data-nav="challenges">All challenges</button><button class="btn ghost" id="c-next">Next challenge</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYGROUND -->
+  <section class="view" id="v-play">
+    <div class="card">
+      <div class="qtop"><span>Python playground</span><span class="pystat" data-py><i></i><span>Python not loaded</span></span></div>
+      <h2>Test your own code</h2>
+      <p class="sub">Real Python 3 runs in your browser. Anything that needs <code>input()</code> reads from the Input box, one line per call. Code that runs longer than 5 seconds is stopped.</p>
+      <div class="ide">
+        <div>
+          <label class="lab" for="p-code">Code (Tab indents, Ctrl+Enter runs)</label>
+          <div class="ed"><div class="gut" aria-hidden="true"></div><textarea id="p-code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>
+          <div class="row">
+            <button class="btn run" id="p-run" data-runner>Run ▶</button>
+            <select class="txt" id="p-ex" style="width:auto;flex:1 1 200px" aria-label="Load an example"></select>
+            <button class="btn ghost" id="p-clear">Clear output</button>
+          </div>
+        </div>
+        <div>
+          <label class="lab" for="p-in">Input lines (one per input() call)</label>
+          <textarea class="txt" id="p-in" rows="3" spellcheck="false"></textarea>
+          <span class="lab" style="margin-top:12px">Output</span>
+          <pre class="out" id="p-out"><span class="m">Your output appears here.</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>Built from the examples in basics_python.ipynb. Python runs in your browser with Pyodide and needs an internet connection the first time. Your progress is saved in this browser only.</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<!-- Python runner: runs inside a Web Worker so a never-ending loop can be stopped -->
+<script type="text/plain" id="worker-src">
+let py = null;
+const SETUP = [
+  "import builtins, sys",
+  "def _qq_input(prompt=''):",
+  "    if not _qq_lines:",
+  "        raise EOFError('input() was called, but there are no more lines in the Input box')",
+  "    v = _qq_lines.pop(0)",
+  "    if _qq_echo:",
+  "        print(str(prompt) + v)",
+  "    return v",
+  "builtins.input = _qq_input"
+].join("\n");
+const ready = (async () => {
+  importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");
+  py = await loadPyodide();
+  py.globals.set("_qq_src", SETUP);
+  py.runPython("exec(compile(_qq_src, '<setup>', 'exec'), globals())");
+  postMessage({type: "ready"});
+})().catch(e => { postMessage({type: "fail", msg: String(e && e.message || e)}); });
+function fmt(msg) {
+  const lines = String(msg).trim().split("\n");
+  let ln = null;
+  for (const l of lines) { const m = l.match(/File "<exec>", line (\d+)/); if (m) ln = m[1]; }
+  return (ln ? "Line " + ln + ": " : "") + lines[lines.length - 1];
+}
+onmessage = async e => {
+  const {id, code, stdin, echo, checks} = e.data;
+  await ready;
+  if (!py) return postMessage({id, out: "", err: "Python could not load."});
+  postMessage({type: "start", id});
+  let out = "";
+  const add = s => { if (out.length < 50000) out += s + "\n"; };
+  py.setStdout({batched: add});
+  py.setStderr({batched: add});
+  py.globals.set("_qq_lines", py.toPy(stdin ? stdin.replace(/\r/g, "").split("\n") : []));
+  py.globals.set("_qq_echo", !!echo);
+  const ns = py.globals.get("dict")();
+  ns.set("__name__", "__main__");
+  let err = null, results = null;
+  try { await py.runPythonAsync(code, {globals: ns}); }
+  catch (x) { err = fmt(x.message || x); }
+  try { py.runPython("sys.stdout.flush(); sys.stderr.flush()"); } catch (x) {}
+  const printed = out;
+  if (checks && !err) {
+    results = checks.map(([label, expr]) => {
+      try { return [label, !!py.runPython(expr, {globals: ns}), ""]; }
+      catch (x) { return [label, false, fmt(x.message || x)]; }
+    });
+  }
+  ns.destroy();
+  postMessage({id, out: printed, err, results});
+};
+</script>
+
+<script>
+{
+/* ================= QUIZ QUESTIONS ================= */
+const LEVELS = [
+{id:'warm', name:'Warm-up', sub:'Strings, numbers, lists, dicts and sets from your notebook',
+ lesson:[
+  ['Strings have a length, and you can slice them. Slicing <code>[0:3]</code> takes positions 0, 1 and 2.', 'city = "Karachi"\nprint(len(city))   # 7\nprint(city[0:3])   # Kar'],
+  ['<code>//</code> divides and drops the decimals, <code>%</code> gives the remainder, <code>**</code> is power.', 'print(10 // 3)  # 3\nprint(10 % 3)   # 1\nprint(2 ** 3)   # 8'],
+  ['Lists keep order, sets remove duplicates, dicts look things up by key.', 'fruits = ["apple", "mango"]\nprint(fruits[-1])        # mango\nprint({1, 1, 2})         # {1, 2}\nstudent = {"name": "Sara"}\nprint(student["name"])   # Sara']],
+ qs:[
+  {q:'What does this print?', c:'name = "Ali"\nprint(len(name))', t:['3'], why:'len() counts characters. "Ali" has 3.', hint:'Count the letters.'},
+  {q:'What does this print?', c:'city = "Karachi"\nprint(city[0:3])', t:['Kar'], why:'The slice [0:3] takes index 0, 1 and 2 and stops before 3: "K", "a", "r".', hint:'The end number is not included. Python prints text without quotes.'},
+  {q:'What does this print?', c:'a = 10\nb = 3\nprint(a // b)', o:['3','3.33','3.0','4'], a:'3', why:'// is floor division: it divides and throws away the decimal part.', hint:'Two slashes means whole number.'},
+  {q:'What does this print?', c:'print(10 % 3)', o:['1','3','0','3.33'], a:'1', why:'% is the remainder. 10 = 3 × 3 + 1, so the remainder is 1.', hint:'What is left over after 3 goes into 10 three times?'},
+  {q:'What does this print?', c:'print(int(9.8))', o:['9','10','9.8','Error'], a:'9', why:'int() cuts off the decimal. It does not round, so 9.8 becomes 9.', hint:'int() does not round.'},
+  {q:'What does this print?', c:'fruits = ["apple", "banana", "mango"]\nprint(fruits[-1])', o:['mango','apple','banana','Error'], a:'mango', why:'Index -1 means the last item in the list.', hint:'Negative indexes count from the end.'},
+  {q:'What does this print?', c:'fruits = ["apple", "banana"]\nfruits.append("orange")\nprint(len(fruits))', t:['3'], why:'append() adds one item to the end, so 2 items become 3.', hint:'append adds one item.'},
+  {q:'What does this print?', c:'nums = {1, 2, 3, 3, 2, 1}\nprint(len(nums))', o:['3','6','4','Error'], a:'3', why:'A set keeps only unique values: {1, 2, 3}.', hint:'Sets drop duplicates.'},
+  {q:'What does this print?', c:'student = {"name": "Sara", "age": 21}\nstudent["age"] = 22\nprint(student["age"])', o:['22','21','"age"','Error'], a:'22', why:'Setting a key that already exists replaces its value.', hint:'The second line changes the value.'},
+  {q:'What does this print?', c:'x = True\nprint(10 > 5 and not x)', o:['False','True','None','Error'], a:'False', why:'10 > 5 is True, not x is False, and True and False is False.', hint:'Work out each side of "and" first.'}]},
+{id:'loops', name:'Loops', sub:'for, while, range, break and continue',
+ lesson:[
+  ['A <code>for</code> loop runs its body once for every item. <code>range(3)</code> gives 0, 1, 2. It starts at 0 and stops before 3.', 'for i in range(3):\n    print(i)\n# 0\n# 1\n# 2'],
+  ['A <code>while</code> loop repeats as long as its condition is True. Change something inside the loop or it runs forever.', 'count = 3\nwhile count > 0:\n    print(count)\n    count -= 1'],
+  ['<code>break</code> leaves the loop. <code>continue</code> skips to the next round. A loop variable can also add things up.', 'total = 0\nfor n in [1, 2, 3]:\n    total += n\nprint(total)   # 6']],
+ qs:[
+  {q:'What does this print?', c:'for i in range(3):\n    print(i)', o:['0\n1\n2','1\n2\n3','0\n1\n2\n3','3'], a:'0\n1\n2', why:'range(3) starts at 0 and stops before 3.', hint:'range starts at 0.'},
+  {q:'How many times does this loop run?', c:'for i in range(2, 6):\n    print("hi")', t:['4'], why:'range(2, 6) gives 2, 3, 4, 5: four numbers. Count = end − start.', hint:'6 − 2.'},
+  {q:'What does this print?', c:'total = 0\nfor n in [1, 2, 3, 4]:\n    total += n\nprint(total)', t:['10'], why:'total goes 1, 3, 6, 10. The print is outside the loop, so it runs once at the end.', hint:'Add 1 + 2 + 3 + 4.'},
+  {q:'What does this print?', c:'count = 3\nwhile count > 0:\n    print(count)\n    count -= 1', o:['3\n2\n1','3\n2\n1\n0','2\n1\n0','3'], a:'3\n2\n1', why:'When count reaches 0, the condition count > 0 is False, so 0 is never printed.', hint:'Check the condition before each round.'},
+  {q:'What does this print?', c:'fruits = ["kiwi", "mango"]\nfor f in fruits:\n    print(f.upper())', o:['KIWI\nMANGO','kiwi\nmango','KIWI','Error'], a:'KIWI\nMANGO', why:'The loop visits each fruit, and .upper() makes it capital letters.', hint:'You used .upper() in your notebook.'},
+  {q:'What does this print?', c:'for i in range(10):\n    if i == 3:\n        break\n    print(i)', o:['0\n1\n2','0\n1\n2\n3','3','0 to 9'], a:'0\n1\n2', why:'break stops the loop as soon as i is 3, before the print runs.', hint:'break happens before print.'},
+  {q:'What does this print?', c:'for i in range(5):\n    if i % 2 == 0:\n        continue\n    print(i)', o:['1\n3','0\n2\n4','1\n3\n5','0\n1\n2\n3\n4'], a:'1\n3', why:'continue skips even numbers (0, 2, 4), so only the odd ones print.', hint:'i % 2 == 0 means even.'},
+  {q:'What does this print?', c:'print(list(range(0, 10, 3)))', o:['[0, 3, 6, 9]','[0, 3, 6]','[3, 6, 9]','[0, 3, 6, 9, 12]'], a:'[0, 3, 6, 9]', why:'The third number is the step: start at 0 and add 3 until you reach 10.', hint:'range(start, stop, step).'},
+  {q:'What does this print?', c:'student = {"name": "Sara", "age": 21}\nfor k in student:\n    print(k)', o:['name\nage','Sara\n21','name Sara\nage 21','Error'], a:'name\nage', why:'Looping over a dict gives its keys. Use student[k] to get the value.', hint:'Your notebook printed k and student[k].'},
+  {q:'Which loop never stops on its own?', c:'# A\nfor i in range(100): pass\n\n# B\nn = 5\nwhile n > 0:\n    n -= 1\n\n# C\nwhile True:\n    print("again")', o:['C','A','B','None of them'], a:'C', norun:1, why:'while True is always True. Without a break inside, it loops forever.', hint:'Which condition can never become False?'}]},
+{id:'funcs', name:'Functions', sub:'def, parameters, return and default values',
+ lesson:[
+  ['<code>def</code> makes a reusable block of code. The values you pass in are <em>parameters</em>.', 'def greet(name):\n    return "Hi " + name\n\nprint(greet("Ali"))  # Hi Ali'],
+  ['<code>return</code> sends a value back and ends the function at once. With no return, a function gives back <code>None</code>.', 'def add(a, b):\n    return a + b\n\nx = add(2, 3)   # x is 5'],
+  ['Parameters can have default values. A function can return two values as a tuple.', 'def power(n, p=2):\n    return n ** p\n\nprint(power(3))     # 9\nprint(power(2, 3))  # 8']],
+ qs:[
+  {q:'What does this print?', c:'def greet(name):\n    return "Hi " + name\n\nprint(greet("Sara"))', o:['Hi Sara','Hi name','greet("Sara")','Hi'], a:'Hi Sara', why:'"Sara" goes into the parameter name, and the function returns "Hi " + "Sara".', hint:'Replace name with "Sara".'},
+  {q:'What does this print?', c:'def add(a, b):\n    return a + b\n\nprint(add(2, 3) * 2)', t:['10'], why:'add(2, 3) returns 5, then 5 * 2 = 10.', hint:'Work out add() first.'},
+  {q:'Which keyword sends a value back from a function?', c:'def double(x):\n    ____ x * 2', o:['return','print','send','def'], a:'return', norun:1, why:'return hands the value back to the caller. print only shows it on screen.', hint:'It is not print.'},
+  {q:'What does this print?', c:'def f():\n    print("x")\n\nresult = f()\nprint(result)', o:['x\nNone','x\nx','None','x'], a:'x\nNone', why:'Calling f() prints x. f has no return, so result is None.', hint:'What does a function without return give back?'},
+  {q:'What does this print?', c:'def power(n, p=2):\n    return n ** p\n\nprint(power(3))', t:['9'], why:'p was not given, so it uses the default 2: 3 ** 2 = 9.', hint:'p uses its default.'},
+  {q:'What does this print?', c:'def is_adult(age):\n    return age >= 18\n\nprint(is_adult(20))', o:['True','False','20','adult'], a:'True', why:'20 >= 18 is True, and the function returns that bool.', hint:'Like the age check in your notebook.'},
+  {q:'What does this print? Look at where return is.', c:'def total(nums):\n    s = 0\n    for n in nums:\n        s += n\n        return s\n\nprint(total([1, 2, 3]))', o:['1','6','3','None'], a:'1', why:'return is inside the loop, so the function ends after the first item. Move it out one indent to get 6.', hint:'return ends the function at once.'},
+  {q:'What does this print?', c:'def show(x):\n    x = x + 1\n\na = 5\nshow(a)\nprint(a)', o:['5','6','None','Error'], a:'5', why:'x is a local copy inside the function. Changing it does not change a outside.', hint:'The function never returns anything.'},
+  {q:'What does this print?', c:'def make():\n    return 1, 2\n\na, b = make()\nprint(b)', t:['2'], why:'return 1, 2 gives back a tuple, and a, b = unpacks it, like x, y = (4, 7) in your notebook.', hint:'Tuple unpacking.'},
+  {q:'What does this print?', c:'def count_long(words):\n    n = 0\n    for w in words:\n        if len(w) > 4:\n            n += 1\n    return n\n\nprint(count_long(["kiwi", "mango", "banana"]))', o:['2','3','1','0'], a:'2', why:'"mango" (5) and "banana" (6) are longer than 4 letters. "kiwi" has exactly 4.', hint:'> 4 does not include 4.'}]},
+{id:'input', name:'User input', sub:'input(), int(), float() and input inside loops',
+ lesson:[
+  ['<code>input()</code> waits for the user to type and press Enter. It <strong>always</strong> gives back a string.', 'name = input("Name: ")\nprint(f"Hello {name}")'],
+  ['To do maths, convert the string with <code>int()</code> or <code>float()</code> first.', 'age = int(input("Age: "))\nprint(age + 1)'],
+  ['Put input() in a loop to keep asking until the user types a stop word. This is how most text games work.', 'answer = ""\nwhile answer != "quit":\n    answer = input("> ")']],
+ qs:[
+  {q:'What type does input() always return?', c:'x = input("Type something: ")\nprint(type(x))', si:'42', o:["<class 'str'>","<class 'int'>","<class 'float'>","It depends what you type"], a:"<class 'str'>", why:'input() always returns a str, even if the user types digits.', hint:'Even "42" is text.'},
+  {q:'What does this print?', c:'name = input("Name: ")\nprint(f"Hello {name}")', in:'Sara', t:['Hello Sara'], why:'The f-string puts the typed text in place of {name}.', hint:'Like f"{name} is from {city}" in your notebook.'},
+  {q:'What happens?', c:'age = input("Age: ")\nprint(age + 1)', in:'20', o:['TypeError','21','201','20'], a:'TypeError', why:'age is the string "20". Python cannot add a str and an int, so it raises TypeError.', hint:'What type is age?'},
+  {q:'What does this print?', c:'age = int(input("Age: "))\nprint(age + 1)', in:'20', t:['21'], why:'int() turns "20" into the number 20, so 20 + 1 = 21.', hint:'Now it is converted.'},
+  {q:'What does this print?', c:'x = input()\nprint(x * 3)', in:'5', t:['555'], why:'x is the string "5". Multiplying a string repeats it: "5" * 3 = "555".', hint:'String times number repeats the string.'},
+  {q:'The user will type a price like 99.99. Which line reads it as a number?', c:'price = ____', o:['float(input("Price: "))','int(input("Price: "))','input("Price: ")','str(input("Price: "))'], a:'float(input("Price: "))', norun:1, why:'Decimals need float(). int("99.99") would raise a ValueError.', hint:'You used price = 99.99 in your notebook.'},
+  {q:'What does this print?', c:'nums = input("Numbers: ")\nprint(len(nums.split()))', in:'1 2 3', o:['3','5','1','6'], a:'3', why:'.split() breaks the text on spaces into ["1", "2", "3"], a list of 3 items. len(nums) alone would be 5.', hint:'split() makes a list.'},
+  {q:'How many times does input() run?', c:'answer = ""\ncount = 0\nwhile answer != "quit":\n    answer = input("> ")\n    count += 1\nprint(count)', in:'hi, then hello, then quit', si:'hi\nhello\nquit', t:['3'], why:'The loop asks 3 times. After "quit" the condition is False and the loop stops.', hint:'"quit" is also counted.'},
+  {q:'What does this print?', c:'secret = 7\nguess = int(input("Guess: "))\nif guess > secret:\n    print("Too high")\nelif guess < secret:\n    print("Too low")\nelse:\n    print("You win")', in:'9', o:['Too high','Too low','You win','Error'], a:'Too high', why:'9 > 7, so the first branch runs.', hint:'Compare 9 with 7.'},
+  {q:'Which function asks for a number and keeps asking until it gets a positive one?', c:'# A\ndef ask():\n    n = int(input("n: "))\n    return n\n\n# B\ndef ask():\n    n = int(input("n: "))\n    while n <= 0:\n        n = int(input("Try again: "))\n    return n', o:['B','A','Both','Neither'], a:'B', norun:1, why:'B combines all three topics: a function, input(), and a while loop that repeats until the value is valid.', hint:'Which one has a loop?'}]}
+];
+const BOSS = {id:'boss', name:'Boss level', sub:'10 random questions from every level', lesson:[
+  ['Everything at once: data types, loops, functions and input. Questions come from all four levels in random order. Combos and speed matter here.', 'def boss_fight():\n    for level in levels:\n        score += quiz(level)\n    return score']]};
+const ALL = LEVELS.flatMap(l => l.qs.map((q, i) => l.id + ':' + i));
+const getLevel = id => id === 'boss' ? BOSS : LEVELS.find(l => l.id === id);
+const getQ = key => { const [l, i] = key.split(':'); return LEVELS.find(x => x.id === l).qs[+i]; };
+
+/* ================= CODE CHALLENGES ================= */
+const CH = [
+ {id:'count5', title:'Count to five', blurb:'for loop',
+  task:'<p>Use a <code>for</code> loop to print the numbers 1 to 5, one per line.</p>',
+  starter:'# Print 1 to 5 using a for loop\n', hint:'range(1, 6) gives 1, 2, 3, 4, 5.',
+  solution:'for i in range(1, 6):\n    print(i)',
+  needs:[[/^\s*for\s.+:/m, 'Uses a for loop']], runs:[{stdin:'', out:'1\n2\n3\n4\n5'}]},
+ {id:'square', title:'Square it', blurb:'your first function',
+  task:'<p>Write a function <code>square(n)</code> that <strong>returns</strong> n times n.</p>',
+  starter:'def square(n):\n    # your code here\n    pass\n', hint:'return n * n',
+  solution:'def square(n):\n    return n * n',
+  runs:[{stdin:'', checks:[['square(3) returns 9','square(3) == 9'],['square(0) returns 0','square(0) == 0'],['square(-4) returns 16','square(-4) == 16']]}]},
+ {id:'hello', title:'Hello, you', blurb:'input() and f-strings',
+  task:'<p>Read a name with <code>input()</code> and print <code>Hello NAME!</code>. If the user types Sara, print <code>Hello Sara!</code></p><p>The checker types the names for you.</p>',
+  starter:'name = input("Name: ")\n', hint:'print(f"Hello {name}!")',
+  solution:'name = input("Name: ")\nprint(f"Hello {name}!")',
+  needs:[[/input\s*\(/, 'Uses input()']], runs:[{stdin:'Sara', out:'Hello Sara!'},{stdin:'Ali', out:'Hello Ali!'}]},
+ {id:'adult', title:'Age checker', blurb:'input() + int() + if',
+  task:'<p>Read an age with <code>input()</code>, convert it with <code>int()</code>, then print <code>adult</code> if it is 18 or more, otherwise print <code>not adult</code>. Your notebook has this check with a fixed age.</p>',
+  starter:'age = input("Age: ")\n', hint:'age = int(input("Age: ")), then if age >= 18: ... else: ...',
+  solution:'age = int(input("Age: "))\nif age >= 18:\n    print("adult")\nelse:\n    print("not adult")',
+  needs:[[/int\s*\(/, 'Converts with int()']], runs:[{stdin:'20', out:'adult'},{stdin:'18', out:'adult'},{stdin:'12', out:'not adult'}]},
+ {id:'total', title:'Add them up', blurb:'loop inside a function',
+  task:'<p>Write <code>total(nums)</code> that adds up every number in a list using a loop. Do not use <code>sum()</code>.</p>',
+  starter:'def total(nums):\n    result = 0\n    # loop over nums here\n    return result\n', hint:'for n in nums:\n    result += n',
+  solution:'def total(nums):\n    result = 0\n    for n in nums:\n        result += n\n    return result',
+  needs:[[/^\s*(for|while)\s.+:/m, 'Uses a loop'],[/\bsum\s*\(/, 'Does not use sum()', true]],
+  runs:[{stdin:'', checks:[['total([1, 2, 3]) returns 6','total([1, 2, 3]) == 6'],['total([]) returns 0','total([]) == 0'],['total([10, -5, 2.5]) returns 7.5','total([10, -5, 2.5]) == 7.5']]}]},
+ {id:'vowels', title:'Vowel counter', blurb:'loop over a string',
+  task:'<p>Write <code>count_vowels(word)</code> that returns how many vowels (a, e, i, o, u) the word has. Capital letters count too.</p>',
+  starter:'def count_vowels(word):\n    count = 0\n    \n    return count\n', hint:'Loop over word.lower() and check: if ch in "aeiou"',
+  solution:'def count_vowels(word):\n    count = 0\n    for ch in word.lower():\n        if ch in "aeiou":\n            count += 1\n    return count',
+  runs:[{stdin:'', checks:[['count_vowels("Karachi") returns 3','count_vowels("Karachi") == 3'],['count_vowels("sky") returns 0','count_vowels("sky") == 0'],['count_vowels("AEIOU") returns 5','count_vowels("AEIOU") == 5']]}]},
+ {id:'liftoff', title:'Liftoff', blurb:'while loop + input()',
+  task:'<p>Read a number <code>n</code> with <code>input()</code>. Use a <code>while</code> loop to count down from n to 1, then print <code>Liftoff!</code></p>',
+  starter:'n = int(input("Start: "))\n', hint:'while n > 0: print(n), then n -= 1. Print Liftoff! after the loop, not inside it.',
+  solution:'n = int(input("Start: "))\nwhile n > 0:\n    print(n)\n    n -= 1\nprint("Liftoff!")',
+  needs:[[/^\s*while\s.+:/m, 'Uses a while loop']], runs:[{stdin:'3', out:'3\n2\n1\nLiftoff!'},{stdin:'1', out:'1\nLiftoff!'}]},
+ {id:'biggest', title:'Find the biggest', blurb:'function + loop + if',
+  task:'<p>Write <code>biggest(nums)</code> that returns the largest number in a list. Do not use <code>max()</code>.</p>',
+  starter:'def biggest(nums):\n    best = nums[0]\n    \n    return best\n', hint:'Loop over nums. If a number is bigger than best, store it in best.',
+  solution:'def biggest(nums):\n    best = nums[0]\n    for n in nums:\n        if n > best:\n            best = n\n    return best',
+  needs:[[/\bmax\s*\(/, 'Does not use max()', true]],
+  runs:[{stdin:'', checks:[['biggest([3, 9, 2]) returns 9','biggest([3, 9, 2]) == 9'],['biggest([-5, -2, -9]) returns -2','biggest([-5, -2, -9]) == -2'],['biggest([7]) returns 7','biggest([7]) == 7']]}]}
+];
+
+const EXAMPLES = [
+ ['Strings (from your notebook)', 'name = "Ali"\ncity = "Karachi"\nprint(name.upper())\nprint(f"{name} is from {city}")\nprint(city[0:3])', ''],
+ ['Times table (for loop)', 'n = int(input("Which table? "))\nfor i in range(1, 11):\n    print(f"{n} x {i} = {n * i}")', '7'],
+ ['Greeting (function + input)', 'def greet(name, city):\n    return f"Hi {name} from {city}!"\n\nname = input("Name: ")\ncity = input("City: ")\nprint(greet(name, city))', 'Sara\nKarachi'],
+ ['Guess the number (while + input)', 'secret = 37\ntries = 0\nwhile True:\n    guess = int(input("Guess: "))\n    tries += 1\n    if guess < secret:\n        print("Too low")\n    elif guess > secret:\n        print("Too high")\n    else:\n        print(f"Got it in {tries} tries!")\n        break', '50\n25\n37'],
+ ['Shopping bill (dict + loop)', 'prices = {"apple": 30, "mango": 80, "banana": 10}\ntotal = 0\nfor fruit, price in prices.items():\n    qty = int(input(f"How many {fruit}s? "))\n    total += qty * price\nprint("Total:", total)', '2\n1\n6'],
+ ['Mini quiz game', 'questions = [("2 ** 3", "8"), ("10 // 3", "3"), ("len(\'Ali\')", "3")]\nscore = 0\nfor q, answer in questions:\n    guess = input(f"What is {q}? ")\n    if guess == answer:\n        score += 1\n        print("Correct!")\n    else:\n        print("Wrong, it is", answer)\nprint(f"Score: {score}/{len(questions)}")', '8\n3\n4']
+];
+
+const BADGES = [
+ ['first', 'First steps', 'Finish any level'], ['perfect', 'Flawless', '3 stars on a level'],
+ ['streak5', 'On fire', '5 right in a row'], ['speedy', 'Speedy', 'Answer in under 3 seconds'],
+ ['boss', 'Boss beaten', 'Clear the boss level'], ['coder', 'Hello, world', 'Run code in the playground'],
+ ['solver', 'Problem solver', 'Solve a code challenge'], ['allch', 'Challenge champ', 'Solve all 8 challenges']];
+const RANKS = [[0, 'Egg'], [100, 'Hatchling'], [300, 'Little coder'], [700, 'Loop rider'], [1200, 'Function wizard'], [2000, 'Pythonista']];
+
+/* ================= HELPERS ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KW = /^(def|return|for|in|while|if|elif|else|break|continue|and|or|not|True|False|None|pass|import)$/;
+const BI = /^(print|len|range|input|int|float|str|list|type|round|sum|max)$/;
+function hl(code) {
+  return code.replace(/(#.*$)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|([A-Za-z_]\w*)|(\b\d+(?:\.\d+)?\b)|([\s\S])/gm, (m, cm, st, w, nu) => {
+    if (cm) return `<span class="cm">${esc(cm)}</span>`;
+    if (st) return `<span class="st">${esc(st)}</span>`;
+    if (w) return KW.test(w) ? `<span class="kw">${w}</span>` : BI.test(w) ? `<span class="bi">${w}</span>` : w;
+    if (nu) return `<span class="nu">${nu}</span>`;
+    return esc(m);
+  });
+}
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => String(s).trim().replace(/^["']|["']$/g, '').replace(/\s+/g, ' ');
+const normOut = s => String(s).replace(/\r/g, '').split('\n').map(l => l.trimEnd()).join('\n').trim();
+const starsFor = pct => pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
+const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+const rankOf = xp => { let i = 0; RANKS.forEach((r, n) => { if (xp >= r[0]) i = n; }); return i; };
+
+/* ================= SAVED PROGRESS (this browser only) ================= */
+let SAVE = {best: {}, high: 0, xp: 0, badges: [], solved: {}, code: {}, play: EXAMPLES[0][1], playIn: '', sound: true};
+try { SAVE = Object.assign(SAVE, JSON.parse(localStorage.getItem('pyquest.v1')) || {}); } catch (e) {}
+const persist = () => { try { localStorage.setItem('pyquest.v1', JSON.stringify(SAVE)); } catch (e) {} };
+
+/* ================= SOUND, CONFETTI, TOAST ================= */
+let AC = null;
+function sfx(kind) {
+  if (!SAVE.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = {ok: [660, 880], bad: [220, 150], win: [523, 659, 784, 1046], badge: [784, 988, 1175], click: [520]}[kind];
+    notes.forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * 0.09;
+      o.type = kind === 'bad' ? 'sawtooth' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.22);
+    });
+  } catch (e) {}
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = $('fx'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#ffd43b', '#4b8bbe', '#ffffff', '#1fa463', '#ff8fa3'];
+  const ps = Array.from({length: 150}, () => ({x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5, vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 4, r: 5 + Math.random() * 6, a: Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)]}));
+  let f = 0;
+  const tick = () => {
+    x.clearRect(0, 0, c.width, c.height);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .05; p.a += .1; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); });
+    if (++f < 200) requestAnimationFrame(tick); else x.clearRect(0, 0, c.width, c.height);
+  };
+  tick();
+}
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800); }
+function award(id) {
+  if (SAVE.badges.includes(id)) return;
+  SAVE.badges.push(id); persist();
+  const b = BADGES.find(b => b[0] === id);
+  setTimeout(() => { toast('Badge unlocked: ' + b[1]); sfx('badge'); }, 400);
+}
+function addXP(n) {
+  const before = rankOf(SAVE.xp);
+  SAVE.xp += n; persist();
+  const after = rankOf(SAVE.xp);
+  if (after > before) setTimeout(() => { toast('Rank up! You are now: ' + RANKS[after][1]); sfx('win'); confetti(); }, 900);
+}
+
+/* ================= MASCOT ================= */
+function snake(mood) {
+  const mouth = mood === 'sad' ? 'M84 118 q16 -12 32 0' : mood === 'happy' ? 'M80 110 q20 22 40 0' : 'M84 112 q16 10 32 0';
+  const ex = mood === 'sad' ? -2 : 3, ey = mood === 'sad' ? 4 : 1;
+  return `<svg viewBox="0 0 200 200" aria-hidden="true">
+  <ellipse cx="100" cy="186" rx="70" ry="9" fill="rgba(0,0,0,.25)"/>
+  <path d="M40 178 C10 150 40 120 80 140 C120 160 160 150 150 120" fill="none" stroke="#ffd43b" stroke-width="30" stroke-linecap="round"/>
+  <path d="M40 178 C10 150 40 120 80 140 C120 160 160 150 150 120" fill="none" stroke="#e8b900" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 22" opacity=".7"/>
+  <path d="M150 120 C146 100 120 96 100 120" fill="none" stroke="#ffd43b" stroke-width="30" stroke-linecap="round"/>
+  <circle cx="100" cy="86" r="52" fill="#4b8bbe"/>
+  <path d="M60 62 a52 52 0 0 1 80 0 a60 50 0 0 0 -80 0z" fill="#7fb3dd"/>
+  <circle cx="100" cy="98" r="40" fill="#3776ab" opacity=".35"/>
+  <circle cx="80" cy="80" r="13" fill="#fff"/><circle cx="120" cy="80" r="13" fill="#fff"/>
+  <circle cx="${80 + ex}" cy="${80 + ey}" r="6" fill="#10223a"/><circle cx="${120 + ex}" cy="${80 + ey}" r="6" fill="#10223a"/>
+  <circle cx="85" cy="78" r="2" fill="#fff"/><circle cx="125" cy="78" r="2" fill="#fff"/>
+  <path d="${mouth}" fill="none" stroke="#10223a" stroke-width="5" stroke-linecap="round"/>
+  ${mood === 'happy' ? '<circle cx="66" cy="104" r="7" fill="#ff8fa3" opacity=".7"/><circle cx="134" cy="104" r="7" fill="#ff8fa3" opacity=".7"/>' : ''}
+  <path d="M100 138 l0 16 m0 0 l-8 8 m8 -8 l8 8" stroke="#e5484d" stroke-width="4" stroke-linecap="round" fill="none"/>
+  </svg>`;
+}
+const setMood = m => document.querySelectorAll('[data-m]').forEach(el => el.innerHTML = snake(m));
+
+$('poster').innerHTML = `<svg viewBox="0 0 400 360" aria-hidden="true">
+  <rect x="20" y="24" width="360" height="190" rx="20" fill="#0d1b2a"/>
+  <circle cx="44" cy="46" r="6" fill="#e5484d"/><circle cx="64" cy="46" r="6" fill="#ffd43b"/><circle cx="84" cy="46" r="6" fill="#1fa463"/>
+  <g font-family="JetBrains Mono,monospace" font-size="17">
+   <text x="44" y="88" fill="#ff9fd4">for <tspan fill="#e8eef6">i</tspan> in <tspan fill="#7fd6ff">range</tspan><tspan fill="#e8eef6">(</tspan><tspan fill="#9ef0a6">3</tspan><tspan fill="#e8eef6">):</tspan></text>
+   <text x="76" y="118" fill="#7fd6ff">print<tspan fill="#e8eef6">(</tspan><tspan fill="#ffd43b">"level up"</tspan><tspan fill="#e8eef6">)</tspan></text>
+   <text x="44" y="156" fill="#7a8ea6">&gt;&gt;&gt; level up</text>
+   <text x="44" y="182" fill="#7a8ea6">&gt;&gt;&gt; level up<tspan fill="#ffd43b"> ▌</tspan></text>
+  </g>
+  <g transform="translate(150 150) scale(1.05)">${snake('happy').replace(/<\/?svg[^>]*>/g, '')}</g>
+  <g font-family="Fredoka,sans-serif" font-weight="600" font-size="15">
+   <rect x="24" y="250" width="104" height="36" rx="18" fill="#ffd43b"/><text x="76" y="273" text-anchor="middle" fill="#10223a">loops</text>
+   <rect x="24" y="296" width="120" height="36" rx="18" fill="#fff"/><text x="84" y="319" text-anchor="middle" fill="#10223a">functions</text>
+   <rect x="300" y="236" width="80" height="36" rx="18" fill="#fff"/><text x="340" y="259" text-anchor="middle" fill="#10223a">input()</text>
+  </g></svg>`;
+
+/* ================= PYTHON RUNNER (Pyodide in a Web Worker) ================= */
+let worker = null, pyState = 'idle', pyMsg = '', loadStart = 0, seq = 0;
+const pending = new Map();
+function setPy(state, msg) {
+  pyState = state; pyMsg = msg || '';
+  document.querySelectorAll('[data-py]').forEach(el => {
+    el.className = 'pystat ' + state;
+    el.lastElementChild.textContent = state === 'ready' ? 'Python ready' : state === 'loading' ? `Loading Python… ${Math.round((Date.now() - loadStart) / 1000)}s` : state === 'fail' ? 'Python failed to load' : 'Python not loaded';
+  });
+}
+setInterval(() => { if (pyState === 'loading') setPy('loading'); }, 1000);
+function getWorker() {
+  if (worker) return worker;
+  loadStart = Date.now(); setPy('loading');
+  try {
+    worker = new Worker(URL.createObjectURL(new Blob([$('worker-src').textContent], {type: 'text/javascript'})));
+  } catch (e) { setPy('fail'); return null; }
+  worker.onmessage = e => {
+    const d = e.data;
+    if (d.type === 'ready') return setPy('ready');
+    if (d.type === 'fail') { setPy('fail', d.msg); failAll('Python could not load. It needs an internet connection the first time. (' + d.msg + ')'); return; }
+    const p = pending.get(d.id);
+    if (!p) return;
+    if (d.type === 'start') { p.timer = setTimeout(() => timeout(d.id), 5000); return; }
+    clearTimeout(p.timer); pending.delete(d.id); p.resolve(d);
+  };
+  worker.onerror = e => { setPy('fail'); failAll('Python could not start: ' + (e.message || 'unknown error')); };
+  return worker;
+}
+function failAll(msg) { pending.forEach((p, id) => { clearTimeout(p.timer); p.resolve({id, out: '', err: msg}); }); pending.clear(); if (worker) worker.terminate(); worker = null; }
+function timeout(id) {
+  const p = pending.get(id);
+  pending.delete(id);
+  failAll('Stopped: still running after 5 seconds.');
+  if (p) p.resolve({id, out: '', err: 'Stopped: your code ran for more than 5 seconds. Is there a loop that never ends?'});
+  getWorker(); // start a fresh Python straight away
+}
+function runPy(code, stdin, echo, checks) {
+  return new Promise(resolve => {
+    const w = getWorker();
+    if (!w) return resolve({out: '', err: 'This browser cannot start the Python runner.'});
+    const id = ++seq;
+    pending.set(id, {resolve, timer: null});
+    w.postMessage({id, code, stdin, echo, checks: checks || null});
+  });
+}
+function showOut(el, r) {
+  el.innerHTML = (r.out ? esc(r.out.replace(/\n$/, '')) : '') + (r.err ? (r.out ? '\n' : '') + `<span class="e">${esc(r.err)}</span>` : '') + (!r.out && !r.err ? '<span class="m">(no output: did you forget print?)</span>' : '');
+}
+
+/* ================= EDITOR ================= */
+function gutter(ta) { const g = ta.previousElementSibling; g.textContent = Array.from({length: ta.value.split('\n').length}, (_, i) => i + 1).join('\n'); g.scrollTop = ta.scrollTop; }
+function insert(ta, text) { ta.focus(); if (!document.execCommand('insertText', false, text)) ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end'); gutter(ta); }
+document.addEventListener('keydown', e => {
+  const ta = e.target;
+  if (!(ta.tagName === 'TEXTAREA' && ta.parentElement.classList.contains('ed'))) return;
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); (ta.id === 'p-code' ? $('p-run') : $('c-run')).click(); return; }
+  if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); insert(ta, '    '); return; }
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const before = ta.value.slice(0, ta.selectionStart), line = before.slice(before.lastIndexOf('\n') + 1);
+    let ind = line.match(/^\s*/)[0];
+    if (/:\s*(#.*)?$/.test(line)) ind += '    ';
+    insert(ta, '\n' + ind);
+  }
+}, true);
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'p-code') { SAVE.play = t.value; persist(); gutter(t); }
+  if (t.id === 'p-in') { SAVE.playIn = t.value; persist(); }
+  if (t.id === 'c-code') { SAVE.code[S.ch] = t.value; persist(); gutter(t); }
+});
+document.querySelectorAll('.ed textarea').forEach(ta => ta.addEventListener('scroll', () => ta.previousElementSibling.scrollTop = ta.scrollTop));
+
+/* ================= GAME STATE ================= */
+let S = {view: 'home'};
+function startLevel(id) {
+  const keys = id === 'boss' ? shuffle(ALL).slice(0, 10) : LEVELS.find(l => l.id === id).qs.map((_, i) => id + ':' + i);
+  S = {view: 'lesson', lvl: id, keys, orders: keys.map(k => getQ(k).o ? shuffle(getQ(k).o) : null),
+       i: 0, score: 0, lives: 3, streak: 0, maxStreak: 0, correct: 0, log: [], picked: null, hint: false,
+       fifty: false, skip: false, hidden: [], t0: 0};
+  sfx('click'); render();
+}
+const mult = () => S.streak >= 5 ? 3 : S.streak >= 3 ? 2 : 1;
+const speedBonus = () => S.t0 ? Math.max(0, 10 - Math.floor((Date.now() - S.t0) / 1000)) : 0;
+function answer(val) {
+  if (S.picked !== null) return;
+  const q = getQ(S.keys[S.i]);
+  const ok = q.o ? val === q.a : q.t.some(t => norm(t) === norm(val));
+  let gain = 0;
+  if (ok) {
+    const secs = (Date.now() - S.t0) / 1000;
+    S.streak++; S.correct++; S.maxStreak = Math.max(S.maxStreak, S.streak);
+    gain = Math.max(2, 10 * mult() + speedBonus() - (S.hint ? 4 : 0));
+    S.score += gain; sfx('ok');
+    if (S.streak === 5) award('streak5');
+    if (secs < 3) award('speedy');
+  } else { S.streak = 0; S.lives--; sfx('bad'); }
+  S.picked = {val, ok, gain};
+  S.log.push({key: S.keys[S.i], ok, val});
+  render();
+  if (!ok) { $('q-card').classList.remove('shake'); void $('q-card').offsetWidth; $('q-card').classList.add('shake'); }
+}
+function next() {
+  if (S.picked === null) return;
+  if (S.lives <= 0 || S.i >= S.keys.length - 1) return finish();
+  S.i++; S.picked = null; S.hint = false; S.hidden = []; S.t0 = 0; render();
+}
+function skipQ() {
+  if (S.skip || S.picked !== null) return;
+  S.skip = true; S.log.push({key: S.keys[S.i], ok: null}); sfx('click');
+  if (S.i >= S.keys.length - 1) return finish();
+  S.i++; S.hint = false; S.hidden = []; S.t0 = 0; render();
+}
+function fiftyQ() {
+  const q = getQ(S.keys[S.i]);
+  if (S.fifty || S.picked !== null || !q.o) return;
+  S.fifty = true; S.hidden = shuffle(q.o.filter(o => o !== q.a)).slice(0, 2); sfx('click'); render();
+}
+function finish() {
+  const pct = Math.round(S.correct / S.keys.length * 100);
+  const st = S.lives <= 0 ? 0 : starsFor(pct);
+  SAVE.best[S.lvl] = Math.max(SAVE.best[S.lvl] || 0, st);
+  SAVE.high = Math.max(SAVE.high || 0, S.score);
+  persist(); addXP(S.score);
+  if (S.lives > 0) award('first');
+  if (st === 3) { award('perfect'); confetti(); sfx('win'); }
+  if (S.lvl === 'boss' && st >= 1) award('boss');
+  S.view = 'result'; S.stars = st; S.pct = pct; render();
+}
+function tryIt(code, stdin) {
+  SAVE.play = code; SAVE.playIn = stdin || ''; persist();
+  $('p-code').value = SAVE.play; $('p-in').value = SAVE.playIn; gutter($('p-code'));
+  go('play'); setTimeout(() => $('p-run').click(), 50);
+}
+
+/* ================= RENDER ================= */
+const PRAISE = ['Nice one!', 'Sssuper!', 'Correct!', 'You are on fire!', 'Python pro!'];
+const OOPS = ['Not quite.', 'Oops!', 'Close, but no.', 'Tricky one!'];
+const inQuiz = () => ['lesson', 'quiz', 'result'].includes(S.view);
+function render() {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + S.view));
+  const tab = S.view === 'challenge' ? 'challenges' : inQuiz() ? 'home' : S.view;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.nav === tab));
+  $('s-score').textContent = inQuiz() ? S.score : SAVE.high || 0;
+  $('s-score').previousSibling.textContent = inQuiz() ? 'Score ' : 'Best ';
+  $('s-lives').textContent = inQuiz() ? '♥'.repeat(Math.max(S.lives, 0)) + '♡'.repeat(3 - Math.max(S.lives, 0)) : '♥♥♥';
+  $('s-xp').textContent = SAVE.xp;
+  const m = S.view === 'quiz' ? mult() : 1;
+  $('s-combo').textContent = 'Combo ×' + m; $('s-combo').classList.toggle('on', m > 1);
+  $('snd').textContent = SAVE.sound ? 'Sound on' : 'Sound off'; $('snd').setAttribute('aria-pressed', SAVE.sound);
+  const lv = S.lvl && getLevel(S.lvl);
+
+  if (S.view === 'home') {
+    setMood('happy');
+    $('levels').innerHTML = [...LEVELS, BOSS].map((l, n) => `<button class="lvl${l.id === 'boss' ? ' boss' : ''}" data-l="${l.id}">
+      <h3><span>${l.id === 'boss' ? '' : n + 1 + '. '}${l.name}</span><span class="stars">${starStr(SAVE.best[l.id] || 0)}</span></h3><p>${l.sub}</p></button>`).join('');
+    const r = rankOf(SAVE.xp), nx = RANKS[r + 1];
+    $('rank-name').textContent = RANKS[r][1];
+    $('rank-bar').style.width = nx ? (SAVE.xp - RANKS[r][0]) / (nx[0] - RANKS[r][0]) * 100 + '%' : '100%';
+    $('rank-next').textContent = nx ? `${SAVE.xp} / ${nx[0]} XP to ${nx[1]}` : `${SAVE.xp} XP, top rank!`;
+    $('badges').innerHTML = BADGES.map(([id, n, d]) => `<div class="badge${SAVE.badges.includes(id) ? ' got' : ''}"><b>${n}</b><span>${d}</span></div>`).join('');
+  }
+  if (S.view === 'lesson') {
+    setMood('normal');
+    $('l-title').textContent = lv.name;
+    $('l-sub').textContent = lv.sub;
+    $('l-body').innerHTML = lv.lesson.map(([t, c]) => `<div><p>${t}</p><pre>${hl(c)}</pre></div>`).join('');
+  }
+  if (S.view === 'quiz') {
+    const q = getQ(S.keys[S.i]), p = S.picked;
+    if (!p && !S.t0) S.t0 = Date.now();
+    $('q-lvl').textContent = lv.name;
+    $('q-count').textContent = `Question ${S.i + 1} of ${S.keys.length}`;
+    $('q-bar').style.width = (S.i + (p ? 1 : 0)) / S.keys.length * 100 + '%';
+    $('q-text').textContent = q.q + (q.t ? ' Type your answer.' : '');
+    $('q-code').innerHTML = hl(q.c);
+    $('q-stdin').innerHTML = q.in ? `<span class="stdin">User types: <b>${esc(q.in)}</b></span>` : '';
+    if (q.o) {
+      $('q-answer').innerHTML = `<div class="opts">${S.orders[S.i].map((o, n) => {
+        const cls = p ? (o === q.a ? ' ok' : o === p.val ? ' bad' : '') : S.hidden.includes(o) ? ' gone' : '';
+        return `<button class="opt${cls}" data-o="${n}" ${p || S.hidden.includes(o) ? 'disabled' : ''}><kbd>${n + 1}</kbd><span>${esc(o)}</span></button>`; }).join('')}</div>`;
+    } else if (!p) {
+      $('q-answer').innerHTML = `<form class="typed" id="q-form"><input class="txt" id="q-input" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="What does Python print?" aria-label="Your answer"><button class="btn">Check</button></form>`;
+      setTimeout(() => $('q-input') && $('q-input').focus(), 30);
+    } else {
+      $('q-answer').innerHTML = `<div class="typed"><input class="txt" id="q-input" disabled value="${esc(p.val)}" style="border-color:var(${p.ok ? '--ok' : '--bad'})"></div>`;
+    }
+    $('q-hint').textContent = 'Hint: ' + q.hint;
+    $('q-hint').classList.toggle('on', S.hint);
+    $('q-tools').style.display = p ? 'none' : '';
+    $('q-hintbtn').disabled = S.hint;
+    $('q-fifty').disabled = S.fifty || !q.o; $('q-fifty').textContent = S.fifty ? '50:50 used' : '50:50';
+    $('q-skip').disabled = S.skip; $('q-skip').textContent = S.skip ? 'Skip used' : 'Skip';
+    const fb = $('q-fb');
+    if (p) {
+      const shown = q.o ? q.a : q.t[0];
+      const last = S.lives <= 0 || S.i >= S.keys.length - 1;
+      fb.className = 'fb on ' + (p.ok ? 'ok' : 'bad');
+      fb.innerHTML = `<h3>${p.ok ? PRAISE[S.streak % PRAISE.length] + ` +${p.gain}` : OOPS[S.i % OOPS.length]}</h3>
+        ${p.ok ? '' : `<p>The answer is <code>${esc(shown).replace(/\n/g, ' ⏎ ')}</code>.</p>`}<p>${esc(q.why)}</p>
+        <div class="row"><button class="btn" id="q-next">${S.lives <= 0 ? 'See results' : last ? 'Finish level' : 'Next question'}</button>
+        ${q.norun ? '' : '<button class="btn run" id="q-try">Run it ▶</button>'}</div>`;
+      setTimeout(() => $('q-next') && $('q-next').focus(), 30);
+      setMood(p.ok ? 'happy' : 'sad');
+      $('q-say').textContent = p.ok ? (S.streak >= 5 ? `${S.streak} in a row! Triple points!` : S.streak >= 3 ? `${S.streak} in a row! Double points!` : 'Great work!') : S.lives > 0 ? `${S.lives} ${S.lives === 1 ? 'life' : 'lives'} left. Read why, or press Run it.` : 'Out of lives. Try again!';
+      $('q-speed').textContent = '';
+    } else {
+      fb.className = 'fb'; fb.innerHTML = '';
+      setMood('normal');
+      $('q-say').textContent = q.in ? 'This one uses input(). Look at what the user types.' : S.streak >= 2 ? `Streak of ${S.streak}! One more for a combo.` : 'Read each line from top to bottom.';
+    }
+  }
+  if (S.view === 'result') {
+    const won = S.lives > 0;
+    $('r-title').textContent = won ? `${lv.name} complete!` : 'Out of lives';
+    $('r-stars').textContent = starStr(S.stars);
+    $('r-big').innerHTML = [['Score', S.score], ['Correct', `${S.correct}/${S.keys.length}`], ['Best streak', S.maxStreak], ['XP earned', '+' + S.score]].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
+    $('r-review').innerHTML = S.log.map(l => { const q = getQ(l.key);
+      return `<li class="${l.ok ? '' : l.ok === null ? 's' : 'x'}">${l.ok ? '✓' : l.ok === null ? '↷' : '✗'} ${esc(q.c.split('\n').slice(-1)[0])}</li>`; }).join('');
+    const idx = LEVELS.findIndex(l => l.id === S.lvl);
+    $('r-next').style.display = S.lvl === 'boss' ? 'none' : '';
+    $('r-next').textContent = idx === LEVELS.length - 1 ? 'Boss level' : 'Next level';
+    setMood(S.stars >= 2 ? 'happy' : S.stars ? 'normal' : 'sad');
+    $('r-say').textContent = S.stars === 3 ? 'Perfect! You really know this.' : S.stars ? 'Good job! Replay for 3 stars.' : 'Read the lesson again and retry. You will get it!';
+  }
+  if (S.view === 'challenges') {
+    const n = CH.filter(c => SAVE.solved[c.id]).length;
+    $('ch-progress').textContent = `Solved ${n} of ${CH.length}.`;
+    $('chlist').innerHTML = CH.map((c, i) => `<button class="ch${SAVE.solved[c.id] ? ' solved' : ''}" data-ch="${c.id}"><h3><span>${i + 1}. ${c.title}</span>${SAVE.solved[c.id] ? '<span class="done">Solved ✓</span>' : ''}</h3><p>${c.blurb}</p></button>`).join('');
+    getWorker();
+  }
+  if (S.view === 'play') getWorker();
+  try { window.claude?.hot?.snapshot(() => S); } catch (e) {}
+}
+setInterval(() => { if (S.view === 'quiz' && S.picked === null) { const b = speedBonus(); $('q-speed').textContent = b ? `Speed bonus +${b}` : ''; } }, 250);
+
+function openChallenge(id) {
+  S = {view: 'challenge', ch: id, fails: 0};
+  const i = CH.findIndex(c => c.id === id), c = CH[i];
+  $('c-num').textContent = `Challenge ${i + 1} of ${CH.length}` + (SAVE.solved[id] ? ' · solved ✓' : '');
+  $('c-title').textContent = c.title;
+  $('c-task').innerHTML = c.task;
+  $('c-code').value = SAVE.code[id] ?? c.starter; gutter($('c-code'));
+  $('c-in').value = c.runs[0].stdin;
+  $('c-out').innerHTML = '<span class="m">Press Run to see what your code prints, or Check to test it.</span>';
+  $('c-tests').innerHTML = '';
+  $('c-hinttext').textContent = 'Hint: ' + c.hint; $('c-hinttext').classList.remove('on');
+  $('c-next').style.display = i < CH.length - 1 ? '' : 'none';
+  render();
+  setTimeout(() => $('c-code').focus(), 30);
+}
+async function checkChallenge() {
+  const c = CH.find(x => x.id === S.ch), code = $('c-code').value, rows = [];
+  $('c-check').disabled = true; $('c-tests').innerHTML = '<li>Checking…</li>';
+  for (const [re, label, mustNot] of c.needs || []) rows.push([label, mustNot ? !re.test(code) : re.test(code), '']);
+  for (const run of c.runs) {
+    const r = await runPy(code, run.stdin, false, run.checks);
+    if (r.err) { rows.push([run.stdin ? `Runs with input ${run.stdin}` : 'Code runs without errors', false, r.err]); continue; }
+    if (run.out != null) {
+      const okOut = normOut(r.out) === normOut(run.out);
+      rows.push([(run.stdin ? `With input ${run.stdin}, prints ` : 'Prints ') + run.out.replace(/\n/g, ' ⏎ '), okOut, okOut ? '' : 'Your output: ' + (normOut(r.out).replace(/\n/g, ' ⏎ ') || '(nothing)')]);
+    }
+    (r.results || []).forEach(x => rows.push(x));
+  }
+  $('c-check').disabled = false;
+  const all = rows.length && rows.every(r => r[1]);
+  $('c-tests').innerHTML = rows.map(([l, ok, d]) => `<li class="${ok ? '' : 'x'}">${ok ? '✓' : '✗'} ${esc(l)}${d ? `<small>${esc(d)}</small>` : ''}</li>`).join('')
+    + `<li class="${all ? '' : 'x'}"><strong>${all ? 'All tests passed! Challenge solved.' : 'Not yet. Fix the ✗ lines and check again.'}</strong></li>`;
+  if (all) {
+    sfx('win'); confetti();
+    if (!SAVE.solved[c.id]) { SAVE.solved[c.id] = true; persist(); addXP(50); toast('+50 XP'); award('solver'); if (CH.every(x => SAVE.solved[x.id])) award('allch'); }
+    $('c-num').textContent = $('c-num').textContent.replace(/ · solved ✓$/, '') + ' · solved ✓';
+    render();
+  } else { sfx('bad'); S.fails++; if (S.fails >= 2) $('c-hinttext').classList.add('on'); }
+}
+
+/* ================= NAVIGATION ================= */
+function go(v) {
+  S = v === 'home' ? {view: 'home'} : {view: v};
+  const h = v === 'play' ? '#playground' : v === 'challenges' ? '#challenges' : '';
+  if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search);
+  render(); scrollTo(0, 0);
+}
+function fromHash() { const h = location.hash; return h === '#playground' ? 'play' : h === '#challenges' ? 'challenges' : null; }
+addEventListener('hashchange', () => { const v = fromHash(); if (v) { S = {view: v}; render(); } });
+
+/* ================= EVENTS ================= */
+$('p-ex').innerHTML = '<option value="">Load an example…</option>' + EXAMPLES.map((e, i) => `<option value="${i}">${esc(e[0])}</option>`).join('');
+$('p-ex').addEventListener('change', e => {
+  const ex = EXAMPLES[e.target.value]; if (!ex) return;
+  $('p-code').value = SAVE.play = ex[1]; $('p-in').value = SAVE.playIn = ex[2]; persist(); gutter($('p-code'));
+  $('p-out').innerHTML = '<span class="m">Example loaded. Press Run.</span>'; e.target.value = '';
+});
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button,[data-nav]');
+  if (!t || t.disabled) return;
+  if (t.dataset.nav) return go(t.dataset.nav);
+  if (t.dataset.l) return startLevel(t.dataset.l);
+  if (t.dataset.ch) return openChallenge(t.dataset.ch);
+  if (t.dataset.o !== undefined) return answer(S.orders[S.i][+t.dataset.o]);
+  switch (t.id) {
+    case 'snd': SAVE.sound = !SAVE.sound; persist(); render(); sfx('click'); return;
+    case 'l-go': S.view = 'quiz'; S.t0 = 0; return render();
+    case 'q-next': return next();
+    case 'q-try': { const q = getQ(S.keys[S.i]); return tryIt(q.c, q.si ?? q.in ?? ''); }
+    case 'q-hintbtn': S.hint = true; return render();
+    case 'q-fifty': return fiftyQ();
+    case 'q-skip': return skipQ();
+    case 'r-again': return startLevel(S.lvl);
+    case 'r-next': { const i = LEVELS.findIndex(l => l.id === S.lvl); return startLevel(i === LEVELS.length - 1 ? 'boss' : LEVELS[i + 1].id); }
+    case 'p-run': {
+      t.disabled = true; $('p-out').innerHTML = `<span class="m">${pyState === 'ready' ? 'Running…' : 'Loading Python (first time takes a few seconds)…'}</span>`;
+      const r = await runPy($('p-code').value, $('p-in').value, true);
+      t.disabled = false; showOut($('p-out'), r);
+      if (!r.err || !/^(Python could not|This browser)/.test(r.err)) award('coder');
+      return;
+    }
+    case 'p-clear': $('p-out').innerHTML = ''; return;
+    case 'c-run': {
+      t.disabled = true; $('c-out').innerHTML = `<span class="m">${pyState === 'ready' ? 'Running…' : 'Loading Python…'}</span>`;
+      const r = await runPy($('c-code').value, $('c-in').value, true);
+      t.disabled = false; showOut($('c-out'), r); return;
+    }
+    case 'c-check': return checkChallenge();
+    case 'c-hint': $('c-hinttext').classList.add('on'); return;
+    case 'c-sol': { const c = CH.find(x => x.id === S.ch); $('c-code').value = SAVE.code[S.ch] = c.solution; persist(); gutter($('c-code')); toast('Solution loaded. Read it, then press Check.'); return; }
+    case 'c-reset': { const c = CH.find(x => x.id === S.ch); $('c-code').value = c.starter; delete SAVE.code[S.ch]; persist(); gutter($('c-code')); return; }
+    case 'c-next': { const i = CH.findIndex(x => x.id === S.ch); return openChallenge(CH[i + 1].id); }
+  }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'q-form') return;
+  e.preventDefault();
+  const v = $('q-input').value;
+  if (v.trim()) answer(v);
+});
+document.addEventListener('keydown', e => {
+  if (S.view !== 'quiz' || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  const q = getQ(S.keys[S.i]);
+  if (S.picked === null && q.o && /^[1-4]$/.test(e.key)) { const o = S.orders[S.i][+e.key - 1]; if (!S.hidden.includes(o)) answer(o); }
+  else if (S.picked === null && (e.key === 'h' || e.key === 'H')) { S.hint = true; render(); }
+  else if (S.picked !== null && e.key === 'Enter' && !/^q-(next|try)$/.test(e.target.id)) { e.preventDefault(); next(); }
+});
+
+$('p-code').value = SAVE.play; $('p-in').value = SAVE.playIn; gutter($('p-code'));
+const start = d => {
+  if (d && d.view === 'challenge' && d.ch) return openChallenge(d.ch);
+  if (d && d.view && (!['quiz', 'lesson', 'result'].includes(d.view) || d.keys)) S = d;
+  const hv = fromHash(); if (hv && S.view === 'home') S = {view: hv};
+  render();
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
