@@ -1,2 +1,3 @@
-def main() -> None:
-    print("Hello from ai5!")
+from ai5.quiz import main
+
+__all__ = ["main"]
