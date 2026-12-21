@@ -24,6 +24,12 @@ The code runner needs an internet connection the first time to download Python.
 python src/ai5/quiz.py
 ```
 
+Or, with [uv](https://docs.astral.sh/uv/), run the installed `ai5` command:
+
+```
+uv run ai5
+```
+
 A small quiz game written with functions, loops and `input()`.
 
 ## Notes
