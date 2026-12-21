@@ -1,12 +1,12 @@
 [project]
 name = "ai5"
 version = "0.1.0"
-description = "Add your description here"
+description = "A browser game for learning Python basics: data types, loops, functions and user input."
 readme = "README.md"
 authors = [
     { name = "Vango18", email = "demirmorgul@gmail.com" }
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.10"
 dependencies = []
 
 [project.scripts]
